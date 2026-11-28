@@ -1,5 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { todoQuotes } from "../todoQuotes";
 import type { Todo } from "../types";
 import TodoItem from "./TodoItem.vue";
 import TodoWorkspace from "./TodoWorkspace.vue";
@@ -47,6 +48,29 @@ beforeEach(() => {
 });
 
 describe("TodoWorkspace view switch", () => {
+  it("keeps the selected quote while working and draws again when the Todo list reopens", async () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    try {
+      const wrapper = mount(TodoWorkspace, { props: { token: "id-token", view: "todos" } });
+      await flushPromises();
+      const first = todoQuotes[0];
+      expect(wrapper.get(".todo-quote blockquote").text()).toBe(first.text);
+
+      random.mockReturnValue(1 - Number.EPSILON);
+      await wrapper.get(".filter-tabs button:nth-child(2)").trigger("click");
+      expect(wrapper.get(".todo-quote blockquote").text()).toBe(first.text);
+
+      await wrapper.setProps({ view: "plan" });
+      expect(wrapper.find(".todo-quote").exists()).toBe(false);
+      await wrapper.setProps({ view: "todos" });
+      const last = todoQuotes[todoQuotes.length - 1];
+      expect(wrapper.get(".todo-quote blockquote").text()).toBe(last.text);
+      expect(wrapper.get(".todo-quote a").attributes("href")).toBe(last.url);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   it("requests the execution plan and renders it when the parent changes the view", async () => {
     const wrapper = mount(TodoWorkspace, { props: { token: "id-token", view: "todos" } });
     await flushPromises();

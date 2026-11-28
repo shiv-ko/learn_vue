@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError, todoApi } from "../api";
 import type { CreateTodoInput, Priority, Todo, TodoFilter, UpdateTodoInput } from "../types";
 import TodoComposer from "./TodoComposer.vue";
+import TodoQuote from "./TodoQuote.vue";
 import TodoItem from "./TodoItem.vue";
 import StackedTodoItem from "./StackedTodoItem.vue";
 import ExecutionPlan from "./ExecutionPlan.vue";
@@ -466,11 +467,9 @@ onBeforeUnmount(() => {
     </header>
 
     <section v-if="view === 'todos'" id="top" class="workspace">
+      <TodoQuote />
       <div class="workspace-heading">
-        <div>
-          <p class="eyebrow">MY WORKBENCH</p>
-          <h1>やること</h1>
-        </div>
+        <h1>やること</h1>
         <p class="remaining-count"><strong>{{ openCount }}</strong><span>件 残っています</span></p>
       </div>
 
